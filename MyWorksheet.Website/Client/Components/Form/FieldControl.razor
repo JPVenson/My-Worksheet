@@ -23,6 +23,10 @@
 <FieldLayout @key="FieldId" EditorId="@EditorId" HelpText="@HelpText" FormGroupCss="@FormGroupCss" Attributes="@Arguments">
 	<LabelContent>
 		@LabelTemplate(Label)
+		@if (Required)
+		{
+			<span class="schema-required" aria-label="Required">*</span>
+		}
 	</LabelContent>
 	<EditorContent>
 		<div class="input-group @When(FieldType == FieldTypes.Checkbox, "d-block")">

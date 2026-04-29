@@ -94,10 +94,14 @@ public partial class InputControl<TValue> : ComponentViewBase, IFieldControl
     public bool ReadOnly { get; set; }
 
     [Parameter]
+    public bool Required { get; set; }
+
+    [Parameter]
     public string DisplayFormat { get; set; }
 
     [Parameter]
     public string Title { get; set; }
+
     [Parameter]
     public string Placeholder { get; set; }
 
@@ -107,8 +111,10 @@ public partial class InputControl<TValue> : ComponentViewBase, IFieldControl
     [Parameter]
     [Required]
     public FieldTypes FieldType { get; set; }
+
     [Parameter]
     public string EditorId { get; set; }
+    
     [Parameter]
     public RenderFragment DataListSource { get; set; }
 

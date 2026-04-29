@@ -36,7 +36,6 @@ public partial class FieldControl<TValue> : InputControl<TValue>
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
-        EditorId = Guid.NewGuid().ToString();
 
         if (Placeholder == null)
         {

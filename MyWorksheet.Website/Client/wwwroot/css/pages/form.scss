@@ -8,22 +8,35 @@
 */
 
 @mixin form-style {
-    input.form-control, select.form-control {
-        margin-right: .2rem;
-        padding-left: .3rem;
-        padding-right: .3rem;
-        padding-top: .3rem;
-        padding-bottom: .3rem;
+
+    input.form-control,
+    select.form-control {
+        // margin-right: .2rem;
+        // padding-left: .3rem;
+        // padding-right: .3rem;
+        // padding-top: .3rem;
+        // padding-bottom: .3rem;
         /*height: 100%;*/
+
         &[type=checkbox] {
             @extend .my-auto;
             height: 100%;
             width: 1.6rem;
             height: 1.6rem;
+            min-width: unset;
         }
 
-        &[disabled], &[readonly] {
+        &[disabled],
+        &[readonly] {
             cursor: not-allowed;
+        }
+    }
+
+
+    table {
+        input.form-control,
+        select.form-control {
+            min-width: max-content;
         }
     }
 
@@ -38,7 +51,7 @@
             background-color: $input-color;
         }
 
-        .blazored-typeahead__input-icon{
+        .blazored-typeahead__input-icon {
             width: unset;
             padding: .3rem;
         }
@@ -60,12 +73,14 @@
 @include form-style;
 
 form {
+
     .dxbs-gridview,
     table.form-table {
         width: $form-group-width;
     }
 
-    &.form-inline, .form-inline {
+    &.form-inline,
+    .form-inline {
         .form-group {
             //max-width: $form-group-width / 2;
             margin-bottom: .3rem;
@@ -86,7 +101,7 @@ fieldset:not(.transperent-fieldset) {
     width: $form-group-width;
     padding: 0;
 
-    > *:not(legend) {
+    >*:not(legend) {
         padding-left: 1rem;
         padding-right: 1rem;
     }
@@ -150,9 +165,10 @@ fieldset:not(.transperent-fieldset) {
     }
 
     table {
+
         td.command-column,
         th.command-column {
-            width: 3rem;
+            width: auto;
         }
 
         &.scrollable {
@@ -237,7 +253,7 @@ div.button-bar {
     @extend .flex-row;
     @extend .flex-wrap;
 
-    > button,
+    >button,
     a {
         margin-right: .4rem;
     }
@@ -254,6 +270,7 @@ div.button-bar {
 
 .list-group-item-badge {
     width: $form-list-item-badge-width;
+
     /*height: 40px;*/
     //margin: -10px -15px;
     @each $state, $value in $theme-colors {

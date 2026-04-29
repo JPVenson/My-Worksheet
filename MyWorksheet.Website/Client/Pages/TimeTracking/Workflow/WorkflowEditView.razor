@@ -32,7 +32,8 @@
 	          id="workflow_data">
 		<fieldset class="free-fieldset">
 			<FieldControl Label="Common/Name"
-			              @bind-Value="WorkflowDataViewModel.Entity.GroupKey" />
+			              @bind-Value="WorkflowDataViewModel.Entity.GroupKey"
+						  Required="true" />
 
 			<SchemaEditControl SchemaInfo="DataSchema.ObjectSchema"
 			                   Values="ValueBag">

@@ -9,7 +9,7 @@
 
         .timespan-hour-container {
 
-            > div {
+            >div {
                 @extend .text-center;
             }
 
@@ -44,13 +44,14 @@
 
                         &:hover {
                             height: 100%;
-                            background-color: rgba($green,0.85);
+                            background-color: rgba($green, 0.85);
                         }
                     }
                 }
             }
         }
     }
+
     /*.time-worked-container {
         position: absolute;
 
@@ -71,28 +72,29 @@ tr.pause-item {
     @extend .bg-info;
 }
 
-.d-flex, .flex-row {
-    > .time-display-column {
+.d-flex,
+.flex-row {
+    >.time-display-column {
         flex-basis: 7rem;
     }
 
-    > .time-weekday-display-column {
+    >.time-weekday-display-column {
         flex-basis: 5rem;
     }
 
-    > .timespan-display-column {
+    >.timespan-display-column {
         flex-basis: 7rem;
     }
 
-    > .time-input-column {
+    >.time-input-column {
         flex-basis: 8rem;
     }
 
-    > .command-column {
+    >.command-column {
         flex-basis: 2rem;
     }
 
-    > .comment-column {
+    >.comment-column {
         @extend .flex-fill;
         min-width: 5rem;
         flex-shrink: 1;
@@ -100,32 +102,64 @@ tr.pause-item {
 }
 
 tr {
-    > .time-display-column {
-        width: 7rem;
+    th {
+        >.time-display-column {
+            width: 7rem !important;
+        }
+
+        >.time-weekday-display-column {
+            width: 5rem !important;
+        }
+
+        >.timespan-display-column {
+            width: 7rem !important;
+        }
+
+        >.time-input-column {
+            width: 4rem !important;
+        }
+
+        >.chargerate-input-column {
+            width: 8rem !important;
+        }
+
+        >.command-column {
+            width: 2rem !important;
+        }
+
+        >.comment-column {
+            width: 100% !important;
+        }
     }
 
-    > .time-weekday-display-column {
-        width: 5rem;
-    }
+    td {
+        >.time-display-column {
+            width: auto !important;
+        }
 
-    > .timespan-display-column {
-        width: 7rem;
-    }
+        >.time-weekday-display-column {
+            width: auto !important;
+        }
 
-    > .time-input-column {
-        width: 4rem;
-    }
+        >.timespan-display-column {
+            width: auto !important;
+        }
 
-    > .chargerate-input-column {
-        width: 8rem;
-    }
+        >.time-input-column {
+            width: auto !important;
+        }
 
-    > .command-column {
-        width: 2rem;
-    }
+        >.chargerate-input-column {
+            width: auto !important;
+        }
 
-    > .comment-column {
-        width: 100%;
+        >.command-column {
+            width: auto !important;
+        }
+
+        >.comment-column {
+            width: 100% !important;
+        }
     }
 }
 
@@ -171,7 +205,7 @@ tr {
     &.expanded {
         height: 1rem;
 
-        .text{
+        .text {
             display: block;
         }
     }

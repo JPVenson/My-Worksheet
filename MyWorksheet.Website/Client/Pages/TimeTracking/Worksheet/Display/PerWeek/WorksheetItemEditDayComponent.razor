@@ -149,15 +149,15 @@
 								@if (dayEntry is PauseWorksheetItemModel)
 								{
 									<tr class="bg-info">
-										<td>
+										<td class="command-column">
 											<Translatable Key="WorksheetItem/Pause"></Translatable>
 										</td>
-										<td><TimeDisplay Value="dayEntry.FromTime" /></td>
-										<td><TimeDisplay Value="dayEntry.ToTime" /></td>
-										<td><TimeDisplay Value="dayEntry.ToTime - dayEntry.FromTime" /></td>
+										<td class="time-input-column"><TimeDisplay Value="dayEntry.FromTime" /></td>
+										<td class="time-input-column"><TimeDisplay Value="dayEntry.ToTime" /></td>
+										<td class="time-input-column"><TimeDisplay Value="dayEntry.ToTime - dayEntry.FromTime" /></td>
+										<td class="chargerate-input-column"></td>
 										<td></td>
-										<td></td>
-										<td></td>
+										<td class="command-column"></td>
 									</tr>
 								}
 								else
@@ -167,7 +167,7 @@
 										@if (Editors.TryGetValue(dayEntry.WorksheetItemId, out var editorState))
 										{
 											var editor = editorState.Value.Entity;
-											<td colspan="6">
+											<td colspan="7">
 												<EditForm Model="editor" class="form-inline "
 											  disabled="@(Tracker != null && dayInWeek.Day >= Tracker.StartTime)"
 											  OnValidSubmit="(() => SaveMultiple(dayInWeek.Day.Date))">
@@ -205,22 +205,22 @@
 										}
 										else
 										{
-											<td>
+											<td class="command-column">
 												<button class="btn btn-outline-secondary"
 											@onclick="@(() => StartEditing(dayEntry))">
 													<i class="fa fa-edit"></i>
 												</button>
 											</td>
-											<td><TimeDisplay Value="dayEntry.FromTime" /></td>
-											<td><TimeDisplay Value="dayEntry.ToTime" /></td>
-											<td><TimeDisplay Value="dayEntry.ToTime - dayEntry.FromTime" /></td>
-											<td>
+											<td class="time-input-column"><TimeDisplay Value="dayEntry.FromTime" /></td>
+											<td class="time-input-column"><TimeDisplay Value="dayEntry.ToTime" /></td>
+											<td class="time-input-column"><TimeDisplay Value="dayEntry.ToTime - dayEntry.FromTime" /></td>
+											<td class="chargerate-input-column">
 												<span>
 													@StateAwareChargeRate(ItemRates.FirstOrDefault(e => e.ProjectItemRateId == dayEntry.IdProjectItemRate))
 												</span>
 											</td>
 											<td><span>@dayEntry.Comment</span></td>
-											<td>
+											<td class="command-column">
 												<button class="btn btn-outline-danger"
 											@onclick="(() => DeleteWorksheetItem(dayEntry.WorksheetItemId))">
 													<i class="fa fa-trash"></i>

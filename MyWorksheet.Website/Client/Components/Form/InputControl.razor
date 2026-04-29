@@ -8,13 +8,8 @@
 	{
 		return __builder =>
 		{
-			<input id="@EditorId"
-	   class="form-control readonly flex-fill"
-	   readonly="readonly"
-	   	@attributes="Arguments"
-	   placeholder="@Placeholder"
-	   value="@Value"
-	   title="@Title" />
+			<input id="@EditorId" class="form-control readonly flex-fill" readonly="readonly" @attributes="Arguments"
+				   placeholder="@Placeholder" value="@Value" required="@(Required)" title="@Title" />
 		};
 	}
 
@@ -22,10 +17,7 @@
 	{
 		return __builder =>
 		{
-			<span id="@EditorId"
-	  	@attributes="Arguments"
-	  class="form-control form-control-plaintext"
-	  title="@Title">
+			<span id="@EditorId" @attributes="Arguments" class="form-control form-control-plaintext" title="@Title">
 				@Value
 			</span>
 		};
@@ -52,20 +44,10 @@
 
 		return __builder =>
 		{
-			<BindableTextInput id="@EditorId"
-				   name="@EditorId"
-				   type="@type"
-				   readonly="@ReadOnly"
-				   class="form-control flex-fill"
-				   placeholder="@Placeholder"
-				   Validate=""
-				   Value="@control.Value"
-				   ValueChanged="control.ValueChanged"
-				   ValueExpression="control.ValueExpression"
-				   ChangeTrigger="BindingMode"
-				   	@attributes="Arguments"
-				   list="@When(DataListSource != null, "datalist_" + EditorId)"
-				   title="@Title" />
+			<BindableTextInput id="@EditorId" name="@EditorId" type="@type" readonly="@ReadOnly" class="form-control flex-fill"
+							   placeholder="@Placeholder" Validate="" Value="@control.Value" ValueChanged="control.ValueChanged"
+							   ValueExpression="control.ValueExpression" ChangeTrigger="BindingMode" @attributes="Arguments"
+							   list="@When(DataListSource != null, "datalist_" + EditorId)" title="@Title" required="@(Required)" />
 		};
 	}
 
@@ -78,19 +60,10 @@
 
 		return __builder =>
 		{
-			<BindableNumberInput id="@EditorId"
-					 name="@EditorId"
-					 class="form-control flex-fill"
-					 placeholder="@Placeholder"
-					 Validate=""
-					 readonly="@ReadOnly"
-					 list="@When(DataListSource != null, "datalist_" + EditorId)"
-					 TValue="TValue"
-					 Value="Value"
-					 ValueChanged="ValueChanged"
-					 ValueExpression="ValueExpression"
-					 	@attributes="Arguments"
-					 title="@Title" />
+			<BindableNumberInput id="@EditorId" name="@EditorId" class="form-control flex-fill" placeholder="@Placeholder"
+								 Validate="" readonly="@ReadOnly" list="@When(DataListSource != null, "datalist_" + EditorId)" TValue="TValue"
+								 Value="Value" ValueChanged="ValueChanged" ValueExpression="ValueExpression" @attributes="Arguments"
+								 title="@Title" required="@(Required)"/>
 		};
 	}
 
@@ -105,18 +78,10 @@
 
 		return __builder =>
 		{
-			<MyWorksheet.Website.Client.Components.TimeValueEditor Value="editor.Value"
-													  ValueChanged="editor.ValueChanged"
-													  ValueExpression="editor.ValueExpression"
-													  ReadOnly="ReadOnly"
-													  TValue="int"
-													  	@attributes="Arguments"
-													  list="@When(DataListSource != null, "datalist_" + EditorId)"
-													  id="@EditorId"
-													  name="@EditorId"
-													  class="form-control"
-													  placeholder="@Placeholder"
-													  title="@Title" />
+			<MyWorksheet.Website.Client.Components.TimeValueEditor Value="editor.Value" ValueChanged="editor.ValueChanged"
+																   ValueExpression="editor.ValueExpression" ReadOnly="ReadOnly" TValue="int" @attributes="Arguments"
+																   list="@When(DataListSource != null, "datalist_" + EditorId)" id="@EditorId" name="@EditorId" class="form-control"
+																   placeholder="@Placeholder" title="@Title" required="@(Required)"/>
 		};
 	}
 
@@ -129,18 +94,10 @@
 
 		return __builder =>
 		{
-			<InputDate id="@EditorId"
-		   name="@EditorId"
-		   class="form-control"
-		   placeholder="@Placeholder"
-		   Validate=""
-		   readonly="@ReadOnly"
-		   list="@When(DataListSource != null, "datalist_" + EditorId)"
-		   Value="Value"
-		   ValueChanged="ValueChanged"
-		   ValueExpression="ValueExpression"
-		   	@attributes="Arguments"
-		   title="@Title" />
+			<InputDate id="@EditorId" name="@EditorId" class="form-control" placeholder="@Placeholder" Validate=""
+					   aria-required="@Required" readonly="@ReadOnly" list="@When(DataListSource != null, "datalist_" + EditorId)"
+					   Value="Value" ValueChanged="ValueChanged" ValueExpression="ValueExpression" @attributes="Arguments"
+					   title="@Title" required="@(Required)"/>
 		};
 	}
 
@@ -156,19 +113,10 @@
 
 		return __builder =>
 		{
-			<BindableTextAreaInput id="@EditorId"
-					   name="@EditorId"
-					   class="form-control"
-					   placeholder="@Placeholder"
-					   Validate=""
-					   type=""
-					   readonly="@ReadOnly"
-					   list="@When(DataListSource != null, "datalist_" + EditorId)"
-					   Value="@control.Value"
-					   ValueChanged="control.ValueChanged"
-					   ValueExpression="control.ValueExpression"
-					   	@attributes="Arguments"
-					   title="@Title" />
+			<BindableTextAreaInput id="@EditorId" name="@EditorId" class="form-control" placeholder="@Placeholder" Validate=""
+								   type="" readonly="@ReadOnly" list="@When(DataListSource != null, "datalist_" + EditorId)" Value="@control.Value"
+								   ValueChanged="control.ValueChanged" ValueExpression="control.ValueExpression" @attributes="Arguments"
+								   title="@Title" required="@(Required)"/>
 		};
 	}
 
@@ -182,17 +130,9 @@
 		{
 			var control = this as InputControl<bool>
 				;
-			<InputCheckbox id="@EditorId"
-			   name="@EditorId"
-			   class="form-control form-check-input"
-			   placeholder="@Placeholder"
-			   Validate=""
-			   readonly="@ReadOnly"
-			   Value="@control.Value"
-			   ValueChanged="control.ValueChanged"
-			   ValueExpression="control.ValueExpression"
-			   	@attributes="Arguments"
-			   title="@Title" />
+			<InputCheckbox id="@EditorId" name="@EditorId" class="form-control form-check-input" placeholder="@Placeholder"
+						   Validate="" readonly="@ReadOnly" Value="@control.Value" ValueChanged="control.ValueChanged"
+						   ValueExpression="control.ValueExpression" @attributes="Arguments" title="@Title" required="@(Required)"/>
 		};
 	}
 
@@ -205,15 +145,9 @@
 		return __builder =>
 		{
 
-			<input id="@EditorId"
-	   name="@(Arguments.GetOrDefault("Name", EditorId))"
-	   type="radio"
-	   	@attributes="Arguments"
-	   class="form-control form-check-input"
-	   placeholder="@Placeholder"
-	   checked="@Value"
-	   readonly="@ReadOnly"
-	   title="@Title" />
+			<input id="@EditorId" name="@(Arguments.GetOrDefault("Name", EditorId))" type="radio" @attributes="Arguments"
+				   class="form-control form-check-input" placeholder="@Placeholder" checked="@Value" readonly="@ReadOnly"
+				   title="@Title" required="@(Required)"/>
 		};
 	}
 
@@ -232,7 +166,7 @@
 			</div>
 		};
 	}
-	}
+}
 @functions {
 
 	private RenderFragment GetMoneyEditor()
@@ -278,8 +212,7 @@
 
 		return __builder =>
 		{
-			<span class="form-control form-control-plaintext"
-	  	@attributes="Arguments">
+			<span class="form-control form-control-plaintext" @attributes="Arguments">
 				@Value
 			</span>
 		};
