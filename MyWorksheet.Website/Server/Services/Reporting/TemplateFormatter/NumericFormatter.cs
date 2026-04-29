@@ -9,6 +9,11 @@ public static class NumericFormatter
     [MorestachioFormatterInput("")]
     public static decimal ToDecimal(object value)
     {
+        if (value is null)
+        {
+            return 0;
+        }
+
         if (value is decimal @decimal)
         {
             return @decimal;
