@@ -44,7 +44,7 @@
 				"libxext6",
 				"libxfixes3",
 				"libxrandr2",
-			]>
+			]
 		},
 		"ghcr.io/devcontainers/features/docker-in-docker:2": {
 			"dockerDashComposeVersion": "v2",
@@ -88,8 +88,8 @@
 	// "postCreateCommand": "dotnet restore; dotnet workload install wasm-tools; dotnet dev-certs https --trust",
 	"postCreateCommand": "dotnet workload restore; dotnet restore; dotnet workload update",
 	"postStartCommand": {
-		"FixDns": "sudo mkdir -p /etc/docker && echo '{\"dns\": [\"10.255.255.254\"]}' | sudo tee /etc/docker/daemon.json > /dev/null && sudo kill -9 $(cat /var/run/docker.pid 2>/dev/null || pgrep dockerd) 2>/dev/null; sleep 2; sudo dockerd > /tmp/dockerd.log 2>&1 &",
-		"FixPermissions": "sudo mkdir /opt/myworksheet && sudo chown -R vscode:vscode /opt/myworksheet && sudo chown -R vscode:vscode /workspaces/My-Worksheet"
+		// "FixDns": "sudo mkdir -p /etc/docker && echo '{\"dns\": [\"10.255.255.254\"]}' | sudo tee /etc/docker/daemon.json > /dev/null && sudo kill -9 $(cat /var/run/docker.pid 2>/dev/null || pgrep dockerd) 2>/dev/null; sleep 2; sudo dockerd > /tmp/dockerd.log 2>&1 &",
+		"FixPermissions": "sudo mkdir -p /opt/myworksheet && sudo chown -R vscode:vscode /opt/myworksheet && sudo chown -R vscode:vscode /workspaces/My-Worksheet"
 	},
 	// Configure tool-specific properties.
 	// "customizations": {},
