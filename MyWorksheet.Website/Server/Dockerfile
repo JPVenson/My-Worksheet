@@ -2,7 +2,7 @@
 
 # RUN:
 # Increment Tag no:
-# docker build -t ghcr.io/myworksheet:1.00 -f "MyWorksheet.Website/Server/Dockerfile" .
+# docker build -t ghcr.io/jpvenson/my-worksheet:1.00 -f "MyWorksheet.Website/Server/Dockerfile" .
 # Then if not logged in:
 # docker image push ghcr.io/myworksheet:1.00
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
@@ -15,11 +15,12 @@ EXPOSE 443
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 RUN apt-get update && apt-get install -y --no-install-recommends python3 npm && rm -rf /var/lib/apt/lists/*
-RUN npm install --global sass
+RUN npm install --global sass@1.77.8
 RUN dotnet workload install wasm-tools --skip-manifest-update
 
 
 WORKDIR /src
+COPY ["Directory.Packages.props", "."]
 COPY ["MyWorksheet.Website/Server/MyWorksheet.Website.Server.csproj", "MyWorksheet.Website/Server/"]
 COPY ["MyWorksheet.Website/Client/MyWorksheet.Website.Client.csproj", "MyWorksheet.Website/Client/"]
 COPY ["MyWorksheet.Website/Shared/MyWorksheet.Website.Shared.csproj", "MyWorksheet.Website/Shared/"]
@@ -42,24 +43,9 @@ RUN dotnet publish "MyWorksheet.Website.Server.csproj" -c Release -o /app/publis
 FROM base AS final
 
 WORKDIR /app
-#RUN dotnet tool install --global Microsoft.Playwright.CLI
-#RUN playwright install
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 COPY --from=publish /app/publish .
-
-
-RUN cat /etc/issue & sleep 10
-
-#Install powershell to playwright scripts
-# RUN apt-get update -yq \
-#     && apt-get install wget -yq \
-#     && wget -q https://packages.microsoft.com/config/ubuntu/20.04/packages-microsoft-prod.deb \
-#     && dpkg -i packages-microsoft-prod.deb \
-#     && apt-get update -yq \
-#     && apt-get install powershell -yq
-# RUN dotnet tool update --global PowerShell
-# RUN pwsh /app/build/playwright.ps1 install --with-deps chromium
-#RUN pwsh /app/build/playwright.ps1 install-deps
 
 # When changing the list of packages for playwright here also update the devcontainer!!!
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -87,6 +73,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxdamage1 \
     libxext6 \
     libxfixes3 \
-    libxrandr2
+    libxrandr2 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN ./.playwright/node/linux-x64/node ./.playwright/package/cli.js install chromium
 
 ENTRYPOINT ["dotnet", "MyWorksheet.Website.Server.dll"]

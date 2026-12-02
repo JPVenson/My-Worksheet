@@ -429,6 +429,17 @@ public class MapperService : IMapperService
             .ForMember(e => e.ValidFrom, f => f.MapFrom(e => e.ValidFrom.HasValue ? e.ValidFrom.Value.ToUniversalTime() : (DateTimeOffset?)null))
             .ForMember(e => e.ValidFromOffset, f => f.MapFrom(e => e.ValidFrom.HasValue ? (short?)((short)e.ValidFrom.Value.Offset.TotalMinutes) : null));
 
+        d.CreateMap<ProjectBudget, CreateProjectBudgetViewModel>()
+            .ForMember(e => e.Deadline, f => f.MapFrom(e =>
+                FromUtcWithOffset(e.Deadline, e.DeadlineOffset)))
+            .ForMember(e => e.ValidFrom, f => f.MapFrom(e =>
+                FromUtcWithOffset(e.ValidFrom, e.ValidFromOffset)))
+            .ReverseMap()
+            .ForMember(e => e.Deadline, f => f.MapFrom(e => e.Deadline.HasValue ? e.Deadline.Value.ToUniversalTime() : (DateTimeOffset?)null))
+            .ForMember(e => e.DeadlineOffset, f => f.MapFrom(e => e.Deadline.HasValue ? (short?)((short)e.Deadline.Value.Offset.TotalMinutes) : null))
+            .ForMember(e => e.ValidFrom, f => f.MapFrom(e => e.ValidFrom.HasValue ? e.ValidFrom.Value.ToUniversalTime() : (DateTimeOffset?)null))
+            .ForMember(e => e.ValidFromOffset, f => f.MapFrom(e => e.ValidFrom.HasValue ? (short?)((short)e.ValidFrom.Value.Offset.TotalMinutes) : null));
+
         d.CreateMap<PriorityQueueItem, PriorityQueueItemViewModel>()
             .ForMember(e => e.DateOfCreation, f => f.MapFrom(e =>
                 FromUtcWithOffset(e.DateOfCreation, e.DateOfCreationOffset)))

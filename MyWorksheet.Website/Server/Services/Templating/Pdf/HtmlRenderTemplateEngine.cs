@@ -1,30 +1,20 @@
-using System;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using MyWorksheet.Website.Server.Models;
 using MyWorksheet.Website.Server.Services.ServerManager;
-using MyWorksheet.Website.Server.Shared.Services.Logging.Contracts;
 using Microsoft.Playwright;
 using ServiceLocator.Attributes;
-using MyWorksheet.Website.Shared.Services;
 
 namespace MyWorksheet.Website.Server.Services.Templating.Pdf;
 
 [SingletonService(typeof(IPdfTemplateEngine), typeof(IReportCapability))]
-public class HtmlRenderTemplateEngine : RequireInit, IPdfTemplateEngine
+public class HtmlRenderTemplateEngine : IPdfTemplateEngine
 {
-    private readonly ILogger<HtmlRenderTemplateEngine> _appLogger;
-
     static HtmlRenderTemplateEngine()
     {
         var provider = CodePagesEncodingProvider.Instance;
         Encoding.RegisterProvider(provider);
-    }
-
-    public HtmlRenderTemplateEngine(ILogger<HtmlRenderTemplateEngine> appLogger)
-    {
-        _appLogger = appLogger;
     }
 
     public async Task<IPdfTemplate> GenerateTemplate(string template, PDfGenerationOptions options)
@@ -81,35 +71,5 @@ public class HtmlRenderTemplateEngine : RequireInit, IPdfTemplateEngine
                 IsEnabled = true
             }
         };
-    }
-
-    //public RevisionInfo ChromeInfo { get; private set; }
-
-    public override async ValueTask InitAsync(IServiceProvider serviceProvider)
-    {
-        _appLogger.LogVerbose("Check Chrome PDF status");
-        Microsoft.Playwright.Program.Main(new string[] { "install" });
-        //Microsoft.Playwright.Program.Main(new string[] { "install -deps chromium" });
-        //var playwright = await Playwright.CreateAsync();
-
-        //var browserFetcher = new BrowserFetcher(new BrowserFetcherOptions()
-        //{
-        //	Path = AppDomain.CurrentDomain.BaseDirectory
-        //});
-
-
-        //browserFetcher.DownloadProgressChanged += BrowserFetcher_DownloadProgressChanged;
-        //ChromeInfo = await browserFetcher.DownloadAsync(BrowserFetcher.DefaultRevision);
-    }
-
-    private int _lastPercentage = -1;
-    private void BrowserFetcher_DownloadProgressChanged(object sender, System.Net.DownloadProgressChangedEventArgs e)
-    {
-        if (_lastPercentage == e.ProgressPercentage)
-        {
-            return;
-        }
-        _lastPercentage = e.ProgressPercentage;
-        _appLogger.LogInformation($"Chrome Download Progress: {e.ProgressPercentage}");
     }
 }
