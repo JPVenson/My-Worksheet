@@ -18,5 +18,7 @@ public partial class ActiveWorksheetsWidget
         await base.LoadDataAsync();
         ActiveWorksheets = ServerErrorManager.EvalAndUnbox(
             await HttpService.DashboardApiAccess.GetActiveWorksheets());
+            System.Console.WriteLine("Active Worksheets: " + ActiveWorksheets.Length);
+        StateHasChanged();
     }
 }

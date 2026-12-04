@@ -1,0 +1,41 @@
+﻿@inherits NavigationPageBase
+
+@code
+{
+    [Parameter]
+    public string CollapseWeekKey { get; set; }
+    [Parameter]
+    public WorksheetWeekDisplay Week { get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        WhenChanged(Week).ThenRefresh(this);
+        return base.OnInitializedAsync();
+    }
+}
+
+<h4>
+    <CollapsedIndicator Key="@CollapseWeekKey" />
+    <span class="@When(Week.CurrentWeek, "text-info")">
+        <Translatable Key="Time/Week" />: @Week.WeekNo
+    </span>
+
+    <small class="">
+        <Translatable Key="Common/Worktime" />
+        @{
+            var weekWorktime = Week.GetWeekWorktime();
+            var weekMeanWorktime = Week.GetWeekMeanWorktime();
+        }
+        <span class="ml-2"></span>
+        <span class="@When(weekWorktime < weekMeanWorktime, "text-danger", "text-success")">
+            <TimeDisplay Value="weekWorktime" />
+        </span>
+        /
+
+        <TimeDisplay Value="weekMeanWorktime" />
+    </small>
+</h4>
+@if (Week.CurrentWeek)
+{
+    <Translatable Key="WorksheetItem/CurrentWeek" />
+}

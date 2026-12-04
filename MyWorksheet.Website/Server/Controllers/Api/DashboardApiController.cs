@@ -17,6 +17,7 @@ using MyWorksheet.Website.Shared.ViewModels.ApiResultModels.Reporting;
 using MyWorksheet.Website.Shared.ViewModels.ApiResultModels.Worksheet;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using AutoMapper.QueryableExtensions;
 
 namespace MyWorksheet.Website.Server.Controllers.Api;
 
@@ -175,20 +176,29 @@ WHERE w.""Hidden"" = FALSE
   AND worksheet_is_submitted(w.""Worksheet_Id"") = FALSE;
         
         */
+
+        var today = DateTime.UtcNow.Date.ToUniversalTime();
         var query = db.Worksheets
             .Include(e => e.IdProjectNavigation)
             .Where(f => f.IdCreator == User.GetUserId())
             .Where(e => e.IdProjectNavigation.Hidden == false 
-                && e.IdCurrentStatus != Guid.Empty 
-                && e.IdCurrentStatusNavigation.AllowModifications) //TODO e.IdCurrentStatus > 2
+                && (e.IdCurrentStatus == Guid.Empty 
+                || e.IdCurrentStatusNavigation.AllowModifications))
             .Where(e => e.EndTime > DateTime.UtcNow.AddDays(-1) && e.StartTime < DateTime.UtcNow)
             .Select(e => new
             {
                 Worksheet = e,
-                Name = e.IdProjectNavigation.Name,
-                HasDaysOpen = e.WorksheetItems.Any(f => f.DateOfAction.Date == DateTime.Today)
-            });
-        return Data(_mapper.ViewModelMapper.Map<DashboardWorksheetModel[]>(query.ToArray()));
+                ProjectName = e.IdProjectNavigation.Name,
+                HasDaysOpen = e.WorksheetItems.Any(f => f.DateOfAction.AddMinutes(f.DateOfActionOffset) == today)
+            })
+            .ToArray();;
+        var viewModels = _mapper.ViewModelMapper.Map<DashboardWorksheetModel[]>(query.Select(e => e.Worksheet));
+        foreach (var item in viewModels.Zip(query))
+        {
+            item.First.ProjectName = item.Second.ProjectName;
+            item.First.HasDaysOpen = item.Second.HasDaysOpen;
+        }
+        return Data(viewModels);
     }
 
     [HttpGet]
