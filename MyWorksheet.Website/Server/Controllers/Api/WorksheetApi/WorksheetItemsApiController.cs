@@ -251,10 +251,10 @@ public class WorksheetItemsApiControllerBase : RestApiControllerBase<WorksheetIt
         }
 
         var db = EntitiesFactory.CreateDbContext();
-        var ws = db.Worksheets.Where(e => e.IdCreator == User.GetUserId() && e.WorksheetId == worksheetItem.IdWorksheet)
+        var worksheet = db.Worksheets.Where(e => e.IdCreator == User.GetUserId() && e.WorksheetId == worksheetItem.IdWorksheet)
             .FirstOrDefault();
 
-        if (ws == null)
+        if (worksheet == null)
         {
             _logger.LogCritical("Prevented attempted id injection occured! Method: ReplaceItems.1", "Security",
                 new Dictionary<string, string>()
@@ -269,7 +269,7 @@ public class WorksheetItemsApiControllerBase : RestApiControllerBase<WorksheetIt
             return Unauthorized("Common/InvalidId".AsTranslation());
         }
 
-        var project = db.Projects.Find(ws.IdProject);
+        var project = db.Projects.Find(worksheet.IdProject);
         if (project.IdOrganisation.HasValue)
         {
             var org = db.Organisations.Find(project.IdOrganisation.Value);
@@ -279,13 +279,15 @@ public class WorksheetItemsApiControllerBase : RestApiControllerBase<WorksheetIt
             }
         }
 
-        worksheetItem.IdWorksheet = ws.WorksheetId;
+        worksheetItem.IdWorksheet = worksheet.WorksheetId;
         worksheetItem.IdCreator = User.GetUserId();
         var mergeReport = MergeReporter.MergeReport(
-            worksheetItem.DateOfAction.AddMinutes(worksheetItem.FromTime),
-            worksheetItem.DateOfAction.AddMinutes(worksheetItem.ToTime),
+            worksheetItem.FromTime,
+            worksheetItem.ToTime,
             db,
-            worksheetItem.IdWorksheet);
+            worksheetItem.IdWorksheet,
+            worksheetItem.DateOfAction,
+            worksheetItem.DateOfActionOffset);
         if (mergeReport.Overlapping.Any())
         {
             return Conflict(mergeReport);
@@ -322,7 +324,7 @@ public class WorksheetItemsApiControllerBase : RestApiControllerBase<WorksheetIt
         //	}
         //}
 
-        var exceedsBudget = _budgetService.Add(db, ws.IdProject, User.GetUserId(),
+        var exceedsBudget = _budgetService.Add(db, worksheet.IdProject, User.GetUserId(),
             worksheetItem.ToTime - worksheetItem.FromTime);
 
         if (!exceedsBudget)
@@ -417,7 +419,9 @@ public class WorksheetItemsApiControllerBase : RestApiControllerBase<WorksheetIt
     public IActionResult MergeReport(DateTimeOffset from, DateTimeOffset to, Guid worksheetId)
     {
         using var db = EntitiesFactory.CreateDbContext();
-        return Data(MapperService.ViewModelMapper.Map<MergeReportViewModel>(MergeReporter.MergeReport(from, to, db, worksheetId)));
+        return Data(MapperService.ViewModelMapper.Map<MergeReportViewModel>(
+            MergeReporter.MergeReport(from, to, db, worksheetId))
+        );
     }
 
     [HttpPost]

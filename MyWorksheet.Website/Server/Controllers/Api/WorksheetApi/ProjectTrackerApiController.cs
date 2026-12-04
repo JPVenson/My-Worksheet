@@ -164,7 +164,11 @@ public class ProjectTrackerApiController : ApiControllerBase
         }
 
         var db = _dbContextFactory.CreateDbContext();
-        var mergeReport = MergeReporter.MergeReport(hasTrack.DateStarted, trackModel.EndTime, db, worksheetId);
+        var mergeReport = MergeReporter.MergeReport(
+            trackModel.StartTime,
+            trackModel.EndTime,
+            db,
+            worksheetId);
         if (mergeReport.Overlapping.Any())
         {
             return Data(new WorksheetTrackResult()
