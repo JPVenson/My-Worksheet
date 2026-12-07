@@ -57,5 +57,6 @@
     <PackageVersion Include="System.Linq.Dynamic.Core" Version="1.7.2" />
     <PackageVersion Include="System.Net.Http.Json" Version="10.0.3" />
     <PackageVersion Include="UAParser" Version="3.1.47" />
+    <PackageVersion Include="PROBIS-ZUGFeRD" Version="19.0.5" />
   </ItemGroup>
 </Project>

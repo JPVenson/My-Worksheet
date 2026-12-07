@@ -10,6 +10,7 @@ using Morestachio.Formatter.Framework;
 using Morestachio.Linq;
 using ServiceLocator.Attributes;
 using HtmlFormatter = MyWorksheet.Website.Server.Services.Reporting.TemplateFormatter.HtmlFormatter;
+using MyWorksheet.Website.Server.Services.Templating.XRechnung;
 
 namespace MyWorksheet.Website.Server.Services.Reporting.Morestachio;
 
@@ -24,11 +25,13 @@ public class MustachioFormatterService : MorestachioFormatterService
         Services.AddService(provider.GetService<IThumbnailService>);
         Services.AddService(provider.GetService<IExternalDomainValidator>);
         Services.AddService(provider.GetService<IDbContextFactory<MyworksheetContext>>);
+        Services.AddService(provider.GetService<IXRechnungManager>());
     }
 
     public void AddGlobalFormatter()
     {
         this.AddFromType(typeof(GlobalFormatter));
+        this.AddFromType(typeof(XRechnungFormatter));        
         this.AddFromType(typeof(MonetaryCalculatorFormatters));
         this.AddFromType(typeof(LocProvider));
         this.AddFromType(typeof(TemplateFormatter.ListFormatter));
