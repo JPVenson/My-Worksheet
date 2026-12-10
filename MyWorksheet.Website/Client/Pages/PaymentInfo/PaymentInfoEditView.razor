@@ -32,6 +32,7 @@
 		<EditForm Model="PaymentInfo.Entity"
 				  OnValidSubmit="Save"
 				  id="paymentInfo_form">
+			<DataAnnotationsValidator />
 			<fieldset>
 				<FieldControl Label="PaymentInfo/PaymentType"
 							  @bind-Value="PaymentInfo.Entity.PaymentType" />
@@ -39,6 +40,18 @@
 				              @bind-Value="PaymentInfo.Entity.PaymentDisclaimer" />
 				<FieldControl Label="PaymentInfo/Detail.PaymentTarget"
 				              @bind-Value="PaymentInfo.Entity.PaymentTarget" />
+				<FieldControl Label="PaymentInfo/Detail.VatId"
+				              @bind-Value="PaymentInfo.Entity.VatId" />
+				<FieldControl Label="PaymentInfo/Detail.TaxNumber"
+				              @bind-Value="PaymentInfo.Entity.TaxNumber" />
+				<FieldControl Label="PaymentInfo/Detail.AccountName"
+				              @bind-Value="PaymentInfo.Entity.AccountName" />
+				<FieldControl Label="PaymentInfo/Detail.Iban"
+				              @bind-Value="PaymentInfo.Entity.Iban" />
+				<FieldControl Label="PaymentInfo/Detail.Bic"
+				              @bind-Value="PaymentInfo.Entity.Bic" />
+				<FieldControl Label="PaymentInfo/Detail.BankName"
+				              @bind-Value="PaymentInfo.Entity.BankName" />
 				<FieldLayout>
 					<LabelContent>
 						<Translatable Key="PaymentInfo/Detail.Fields" />

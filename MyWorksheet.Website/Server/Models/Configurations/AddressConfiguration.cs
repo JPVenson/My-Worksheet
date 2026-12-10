@@ -677,6 +677,12 @@ public class PaymentInfoConfiguration : IEntityTypeConfiguration<PaymentInfo>
         entity.Property(e => e.PaymentType)
             .IsRequired()
             .HasMaxLength(150);
+        entity.Property(e => e.VatId).HasMaxLength(50);
+        entity.Property(e => e.TaxNumber).HasMaxLength(50);
+        entity.Property(e => e.AccountName).HasMaxLength(250);
+        entity.Property(e => e.Iban).HasMaxLength(50);
+        entity.Property(e => e.Bic).HasMaxLength(50);
+        entity.Property(e => e.BankName).HasMaxLength(250);
 
         entity.HasOne(d => d.IdAppUserNavigation).WithMany(p => p.PaymentInfos)
             .HasForeignKey(d => d.IdAppUser)

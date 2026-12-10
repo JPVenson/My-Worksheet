@@ -2861,6 +2861,30 @@
     <value>Tage</value>
     <comment/>
   </data>
+  <data name="PaymentInfo/Detail.VatId" xml:space="preserve">
+    <value>USt-IdNr.</value>
+    <comment/>
+  </data>
+  <data name="PaymentInfo/Detail.TaxNumber" xml:space="preserve">
+    <value>Steuernummer</value>
+    <comment/>
+  </data>
+  <data name="PaymentInfo/Detail.AccountName" xml:space="preserve">
+    <value>Kontoinhaber</value>
+    <comment/>
+  </data>
+  <data name="PaymentInfo/Detail.Iban" xml:space="preserve">
+    <value>IBAN</value>
+    <comment/>
+  </data>
+  <data name="PaymentInfo/Detail.Bic" xml:space="preserve">
+    <value>BIC</value>
+    <comment/>
+  </data>
+  <data name="PaymentInfo/Detail.BankName" xml:space="preserve">
+    <value>Bank</value>
+    <comment/>
+  </data>
   <data name="PaymentInfo/Detail.PaymentTarget" xml:space="preserve">
     <value>Zahlungsziel in Tagen</value>
     <comment/>

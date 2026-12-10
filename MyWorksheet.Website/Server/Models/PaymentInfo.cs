@@ -13,6 +13,21 @@ public partial class PaymentInfo : IUserRelation
 
     public int? PaymentTarget { get; set; }
 
+    /// <summary>VAT identification number of the invoicing party.</summary>
+    public string VatId { get; set; }
+
+    /// <summary>National tax number of the invoicing party.</summary>
+    public string TaxNumber { get; set; }
+
+    /// <summary>Name of the account holder.</summary>
+    public string AccountName { get; set; }
+
+    public string Iban { get; set; }
+
+    public string Bic { get; set; }
+
+    public string BankName { get; set; }
+
     public Guid IdAppUser { get; set; }
 
     public virtual AppUser IdAppUserNavigation { get; set; }

@@ -23,6 +23,18 @@ public interface IXRechnungManager
 [SingletonService(typeof(IXRechnungManager))]
 public class XRechnungManager : IXRechnungManager
 {
+    // Must match the wording of the report template, as the XML has to agree with the visible PDF.
+    private const string ServiceLineName = "Arbeitsleistungen nach Projektvertragsbeschreibung";
+
+    private static readonly string[] IbanNames = ["IBAN"];
+    private static readonly string[] BicNames = ["BIC", "SWIFT"];
+    private static readonly string[] AccountNameNames = ["ACCOUNT NAME", "ACCOUNT HOLDER", "KONTOINHABER", "INHABER"];
+    private static readonly string[] BankNameNames = ["BANK NAME", "BANK", "KREDITINSTITUT"];
+    private static readonly string[] VatIdNames = ["VAT ID", "VAT NUMBER", "UST-ID", "USTID", "UMSATZSTEUER-ID", "UMSATZSTEUERID", "UST.-ID", "UST ID", "VATIN", "VAT NO"];
+    private static readonly string[] TaxNumberNames = ["TAX NUMBER", "TAX ID", "STEUERNUMMER", "STEUER-NR", "ST.-NR", "STNR", "TAX NO"];
+    private static readonly string[] KnownPaymentFieldNames =
+        [.. IbanNames, .. BicNames, .. AccountNameNames, .. BankNameNames, .. VatIdNames, .. TaxNumberNames];
+
     private readonly IDbContextFactory<MyworksheetContext> _dbContextFactory;
 
     public XRechnungManager(IDbContextFactory<MyworksheetContext> dbContextFactory)
@@ -37,7 +49,7 @@ public class XRechnungManager : IXRechnungManager
         await InvoicePdfProcessor
             .SaveToPdfAsync(outputPdfStream, 
                 ZUGFeRDVersion.Version23, 
-                Profile.Comfort, 
+                Profile.XRechnung, 
                 ZUGFeRDFormats.CII, 
                 inputPdfStream, 
                 xRechnungEmbed)
@@ -87,39 +99,45 @@ public class XRechnungManager : IXRechnungManager
         var buyerAddress = buyer.IdAddressNavigation
             ?? throw new InvalidOperationException($"Organisation '{buyer.OrganisationId}' has no address.");
 
-        if (string.IsNullOrWhiteSpace(worksheet.No))
+        var invoiceNumber = Clean(worksheet.No);
+        if (invoiceNumber == null)
         {
             throw new InvalidOperationException($"Worksheet '{worksheetId}' has no invoice number.");
         }
 
-        var invoiceDate = ToLocalDate(
-            worksheet.EndTime ?? worksheet.StartTime,
-            worksheet.EndTime.HasValue ? worksheet.EndTimeOffset : worksheet.StartTimeOffset);
+        // Same default as the DateOfCreation printed by the worksheet report.
+        var invoiceDate = DateTime.UtcNow.Date;
+        var workItems = worksheet.WorksheetItems.Where(e => !e.Hidden).ToArray();
+        var serviceDates = workItems
+            .Select(e => ToLocalDate(e.DateOfAction, e.DateOfActionOffset))
+            .DefaultIfEmpty(invoiceDate)
+            .ToArray();
         var dueDate = worksheet.InvoiceDueDate.HasValue
             ? ToLocalDate(worksheet.InvoiceDueDate.Value, worksheet.InvoiceDueDateOffset)
             : (DateTime?)null;
         var currency = GetCurrency(worksheet, sellerUser);
 
         var invoice = InvoiceDescriptor.CreateInvoice(
-            worksheet.No,
+            invoiceNumber,
             invoiceDate,
             currency,
-            worksheet.No);
+            invoiceNumber);
+        invoice.Type = InvoiceType.PartialInvoice;
         invoice.BusinessProcess = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
-        invoice.ReferenceOrderNo = project.ProjectReference;
-        invoice.ActualDeliveryDate = invoiceDate;
-        invoice.BillingPeriodStart = ToLocalDate(worksheet.StartTime, worksheet.StartTimeOffset);
-        if (worksheet.EndTime.HasValue)
-        {
-            invoice.BillingPeriodEnd = ToLocalDate(worksheet.EndTime.Value, worksheet.EndTimeOffset);
-        }
+        invoice.ReferenceOrderNo = Clean(project.ProjectReference);
+        // The worksheet period can end in the future, so only use the days that were actually worked.
+        invoice.ActualDeliveryDate = serviceDates.Max();
+        invoice.BillingPeriodStart = serviceDates.Min();
+        invoice.BillingPeriodEnd = serviceDates.Max();
+
+        AddNote(invoice, worksheet.ServiceDescription);
+        AddNote(invoice, project.IdPaymentConditionNavigation?.PaymentDisclaimer);
 
         SetBuyer(invoice, buyer, buyerAddress);
         SetSeller(invoice, sellerUser, sellerAddress);
 
         var lines = new List<InvoiceLine>();
-        var itemsByRate = worksheet.WorksheetItems
-            .Where(e => !e.Hidden)
+        var itemsByRate = workItems
             .GroupBy(e => e.IdProjectItemRate)
             .OrderBy(e => e.Key);
 
@@ -135,17 +153,17 @@ public class XRechnungManager : IXRechnungManager
             var firstDate = itemGroup.Min(e => ToLocalDate(e.DateOfAction, e.DateOfActionOffset));
             var lastDate = itemGroup.Max(e => ToLocalDate(e.DateOfAction, e.DateOfActionOffset));
             var comments = itemGroup
-                .Select(e => e.Comment)
-                .Where(e => !string.IsNullOrWhiteSpace(e))
+                .Select(e => Clean(e.Comment))
+                .Where(e => e != null)
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();
             var description = comments.Length > 0
                 ? string.Join(Environment.NewLine, comments)
-                : worksheet.ServiceDescription;
+                : null;
 
             invoice.AddTradeLineItem(
                 lineID: (lines.Count + 1).ToString(CultureInfo.InvariantCulture),
-                name: rate.Name,
+                name: ServiceLineName,
                 netUnitPrice: rate.Rate,
                 unitCode: QuantityCodes.HUR,
                 description: description,
@@ -164,10 +182,10 @@ public class XRechnungManager : IXRechnungManager
             var lineTotal = Math.Round(assertion.Value, 2, MidpointRounding.AwayFromZero);
             invoice.AddTradeLineItem(
                 lineID: (lines.Count + 1).ToString(CultureInfo.InvariantCulture),
-                name: assertion.Name,
+                name: Clean(assertion.Name),
                 netUnitPrice: lineTotal,
                 unitCode: QuantityCodes.C62,
-                description: assertion.Description,
+                description: Clean(assertion.Description),
                 billedQuantity: 1m,
                 lineTotalAmount: lineTotal,
                 taxType: TaxTypes.VAT,
@@ -198,7 +216,7 @@ public class XRechnungManager : IXRechnungManager
 
         var grossTotal = netTotal + taxTotal;
         invoice.SetTotals(netTotal, 0m, 0m, netTotal, taxTotal, grossTotal, 0m, grossTotal);
-        invoice.PaymentReference = worksheet.No;
+        invoice.PaymentReference = invoiceNumber;
         AddPaymentInformation(invoice, project.IdPaymentConditionNavigation, dueDate);
         return invoice;
     }
@@ -206,36 +224,56 @@ public class XRechnungManager : IXRechnungManager
     private static void SetBuyer(InvoiceDescriptor invoice, Organisation buyer, Address address)
     {
         invoice.SetBuyer(
-            buyer.Name,
-            address.ZipCode,
-            address.City,
+            FirstNonEmpty(address.CompanyName, buyer.Name),
+            Clean(address.ZipCode),
+            Clean(address.City),
             JoinStreet(address),
             ParseCountry(address.Country),
-            buyer.SharedId);
+            Clean(buyer.SharedId));
+        var email = Clean(address.EmailAddress);
         invoice.SetBuyerContact(
             JoinName(address),
-            emailAddress: address.EmailAddress,
-            phoneno: address.Phone);
+            emailAddress: email,
+            phoneno: Clean(address.Phone));
+        if (email != null)
+        {
+            invoice.SetBuyerElectronicAddress(email, ElectronicAddressSchemeIdentifiers.ElectronicMailSmtp);
+        }
     }
 
     private static void SetSeller(InvoiceDescriptor invoice, AppUser seller, Address address)
     {
         invoice.SetSeller(
-            FirstNonEmpty(address.CompanyName, seller.ContactName, seller.Username),
-            address.ZipCode,
-            address.City,
+            FirstNonEmpty(address.CompanyName, JoinName(address), seller.ContactName, seller.Username),
+            Clean(address.ZipCode),
+            Clean(address.City),
             JoinStreet(address),
             ParseCountry(address.Country) ?? ParseCountry(seller.IdCountryNavigation?.RegionShortName));
+        var email = FirstNonEmpty(address.EmailAddress, seller.Email);
         invoice.SetSellerContact(
             FirstNonEmpty(JoinName(address), seller.ContactName, seller.Username),
-            emailAddress: FirstNonEmpty(address.EmailAddress, seller.Email),
-            phoneno: address.Phone);
+            emailAddress: email,
+            phoneno: Clean(address.Phone));
+        if (email != null)
+        {
+            invoice.SetSellerElectronicAddress(email, ElectronicAddressSchemeIdentifiers.ElectronicMailSmtp);
+        }
+    }
+
+    private static void AddNote(InvoiceDescriptor invoice, string note)
+    {
+        note = Clean(note);
+        if (note != null)
+        {
+            invoice.AddNote(note);
+        }
     }
 
     private static void AddPaymentInformation(InvoiceDescriptor invoice, PaymentInfo payment, DateTime? dueDate)
     {
         if (payment == null)
         {
+            invoice.SetPaymentMeans(PaymentMeansTypeCodes.InstrumentNotDefined);
             if (dueDate.HasValue)
             {
                 invoice.AddTradePaymentTerms("Due by", dueDate.Value);
@@ -247,12 +285,13 @@ public class XRechnungManager : IXRechnungManager
         var contents = payment.PaymentInfoContents
             .Where(e => !string.IsNullOrWhiteSpace(e.FieldName) && !string.IsNullOrWhiteSpace(e.FieldValue))
             .ToArray();
-        var iban = FindPaymentField(contents, "IBAN");
-        var bic = FindPaymentField(contents, "BIC", "SWIFT");
-        var accountName = FindPaymentField(contents, "ACCOUNT NAME", "ACCOUNT HOLDER", "KONTOINHABER", "INHABER");
-        var bankName = FindPaymentField(contents, "BANK NAME", "BANK", "KREDITINSTITUT");
-        var vatId = FindPaymentField(contents, "VAT ID", "VAT NUMBER", "UST-ID", "USTID", "UMSATZSTEUER-ID", "UMSATZSTEUERID");
-        var taxNumber = FindPaymentField(contents, "TAX NUMBER", "TAX ID", "STEUERNUMMER");
+        // The named fields win, custom fields are only a fallback for entries created before they existed.
+        var iban = FirstNonEmpty(payment.Iban, FindPaymentField(contents, IbanNames))?.Replace(" ", string.Empty);
+        var bic = FirstNonEmpty(payment.Bic, FindPaymentField(contents, BicNames))?.Replace(" ", string.Empty);
+        var accountName = FirstNonEmpty(payment.AccountName, FindPaymentField(contents, AccountNameNames));
+        var bankName = FirstNonEmpty(payment.BankName, FindPaymentField(contents, BankNameNames));
+        var vatId = FirstNonEmpty(payment.VatId, FindPaymentField(contents, VatIdNames))?.Replace(" ", string.Empty);
+        var taxNumber = FirstNonEmpty(payment.TaxNumber, FindPaymentField(contents, TaxNumberNames));
 
         if (!string.IsNullOrWhiteSpace(vatId))
         {
@@ -269,28 +308,27 @@ public class XRechnungManager : IXRechnungManager
             invoice.SetPaymentMeans(PaymentMeansTypeCodes.SEPACreditTransfer);
             invoice.AddCreditorFinancialAccount(iban, bic ?? string.Empty, string.Empty, string.Empty, bankName ?? string.Empty, accountName ?? string.Empty);
         }
-
-        var disclaimer = string.Join("; ", contents
-            .Where(e => e.FieldValue != iban && e.FieldValue != bic && e.FieldValue != accountName &&
-                        e.FieldValue != bankName && e.FieldValue != vatId && e.FieldValue != taxNumber)
-            .Select(e => $"{e.FieldName}: {e.FieldValue}"));
-        if (!string.IsNullOrWhiteSpace(payment.PaymentDisclaimer))
+        else
         {
-            disclaimer = string.IsNullOrWhiteSpace(disclaimer)
-                ? payment.PaymentDisclaimer
-                : $"{payment.PaymentDisclaimer}; {disclaimer}";
+            invoice.SetPaymentMeans(PaymentMeansTypeCodes.InstrumentNotDefined);
         }
 
+        var paymentDetails = string.Join("; ", contents
+            .Where(e => !KnownPaymentFieldNames.Any(name => e.FieldName.Contains(name, StringComparison.OrdinalIgnoreCase)))
+            .Select(e => (Name: Clean(e.FieldName), Value: Clean(e.FieldValue)))
+            .Where(e => e.Value != null)
+            .Select(e => $"{e.Name}: {e.Value}"));
+
         invoice.AddTradePaymentTerms(
-            FirstNonEmpty(disclaimer, payment.PaymentType, "Payment terms"),
+            FirstNonEmpty(paymentDetails, payment.PaymentType, "Payment terms"),
             dueDate,
             dueDays: payment.PaymentTarget);
     }
 
     private static string FindPaymentField(IEnumerable<PaymentInfoContent> contents, params string[] names)
     {
-        return contents.FirstOrDefault(e => names.Any(name =>
-                e.FieldName.Contains(name, StringComparison.OrdinalIgnoreCase)))?.FieldValue;
+        return Clean(contents.FirstOrDefault(e => names.Any(name =>
+                e.FieldName.Contains(name, StringComparison.OrdinalIgnoreCase)))?.FieldValue);
     }
 
     private static CurrencyCodes GetCurrency(Worksheet worksheet, AppUser seller)
@@ -332,20 +370,36 @@ public class XRechnungManager : IXRechnungManager
 
     private static string JoinStreet(Address address)
     {
-        return string.IsNullOrWhiteSpace(address.StreetNo)
-            ? address.Street
-            : $"{address.Street} {address.StreetNo}".Trim();
+        return JoinNonEmpty(address.Street, address.StreetNo);
     }
 
     private static string JoinName(Address address)
     {
-        return string.Join(" ", new[] { address.FirstName, address.LastName }
-            .Where(e => !string.IsNullOrWhiteSpace(e))).Trim();
+        return JoinNonEmpty(address.FirstName, address.LastName);
+    }
+
+    private static string JoinNonEmpty(params string[] values)
+    {
+        return Clean(string.Join(" ", values.Select(Clean).Where(e => e != null)));
     }
 
     private static string FirstNonEmpty(params string[] values)
     {
-        return values.FirstOrDefault(e => !string.IsNullOrWhiteSpace(e));
+        return values.Select(Clean).FirstOrDefault(e => e != null);
+    }
+
+    /// <summary>
+    ///     Removes invisible characters (number ranges are rendered with a leading BOM) and
+    ///     returns null for empty values and the "N/A" placeholder of default addresses.
+    /// </summary>
+    private static string Clean(string value)
+    {
+        value = value?.Replace("\uFEFF", string.Empty, StringComparison.Ordinal)
+            .Replace("\u200B", string.Empty, StringComparison.Ordinal)
+            .Trim();
+        return string.IsNullOrEmpty(value) || value.Equals("N/A", StringComparison.OrdinalIgnoreCase)
+            ? null
+            : value;
     }
 
     private sealed record InvoiceLine(decimal NetAmount, decimal TaxRate);

@@ -1461,6 +1461,22 @@ namespace MyWorksheet.Website.Server.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("PaymentInfo_Id");
 
+                    b.Property<string>("AccountName")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("BankName")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("Bic")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Iban")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("IdAppUser")
                         .HasColumnType("uuid")
                         .HasColumnName("Id_AppUser");
@@ -1476,6 +1492,14 @@ namespace MyWorksheet.Website.Server.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
+
+                    b.Property<string>("TaxNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("VatId")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.HasKey("PaymentInfoId")
                         .HasName("PK__tmp_ms_x__CA91502AEBBA0D3C");
