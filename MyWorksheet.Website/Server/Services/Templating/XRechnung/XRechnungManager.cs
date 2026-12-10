@@ -276,7 +276,7 @@ public class XRechnungManager : IXRechnungManager
             invoice.SetPaymentMeans(PaymentMeansTypeCodes.InstrumentNotDefined);
             if (dueDate.HasValue)
             {
-                invoice.AddTradePaymentTerms("Due by", dueDate.Value);
+                invoice.AddTradePaymentTerms(GetPaymentTermsText(dueDate, null), dueDate.Value);
             }
 
             return;
@@ -319,10 +319,24 @@ public class XRechnungManager : IXRechnungManager
             .Where(e => e.Value != null)
             .Select(e => $"{e.Name}: {e.Value}"));
 
+        var paymentTerms = string.Join("; ", new[] { GetPaymentTermsText(dueDate, payment.PaymentTarget), Clean(paymentDetails) }
+            .Where(e => e != null));
         invoice.AddTradePaymentTerms(
-            FirstNonEmpty(paymentDetails, payment.PaymentType, "Payment terms"),
+            FirstNonEmpty(paymentTerms, payment.PaymentType, "Payment terms"),
             dueDate,
             dueDays: payment.PaymentTarget);
+    }
+
+    private static string GetPaymentTermsText(DateTime? dueDate, int? paymentTarget)
+    {
+        if (dueDate.HasValue)
+        {
+            return $"Zahlbar bis {dueDate.Value.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)}";
+        }
+
+        return paymentTarget.HasValue
+            ? $"Zahlbar innerhalb von {paymentTarget.Value.ToString(CultureInfo.InvariantCulture)} Tagen"
+            : null;
     }
 
     private static string FindPaymentField(IEnumerable<PaymentInfoContent> contents, params string[] names)

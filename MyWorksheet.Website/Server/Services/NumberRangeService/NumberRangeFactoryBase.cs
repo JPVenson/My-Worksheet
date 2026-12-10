@@ -26,7 +26,7 @@ public abstract class NumberRangeFactoryBase<TData> : INumberRangeFactory
         //var parsingOptions = new ParserOptions(template, null, Encoding.UTF8, true);
         var parsingOptions = ParserOptionsBuilder.New()
             .WithTemplate(template)
-            .WithEncoding(Encoding.UTF8)
+            .WithEncoding(new UTF8Encoding(false))
             .WithTimeout(TimeSpan.FromSeconds(2))
             .WithDisableContentEscaping(true)
             .WithFormatterService(_mustachioFormatterService).Build();

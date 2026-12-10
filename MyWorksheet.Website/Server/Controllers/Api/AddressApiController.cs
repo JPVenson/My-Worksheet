@@ -100,7 +100,7 @@ public class AddressApiControllerBase : ApiControllerBase
 
     [HttpPost]
     [Route("Update")]
-    public IActionResult PutAddress([FromBody] UpdateAddressModel userModel)
+    public IActionResult PutAddress([FromBody] AddressModel userModel)
     {
         using var db = _dbContextFactory.CreateDbContext();
 
@@ -118,8 +118,6 @@ public class AddressApiControllerBase : ApiControllerBase
         using var transaction = db.Database.BeginTransaction();
 
         address.DateOfCreation = DateTime.UtcNow;
-        user.IdAddressNavigation = address;
-        db.Add(address);
 
         db.SaveChanges();
         transaction.Commit();

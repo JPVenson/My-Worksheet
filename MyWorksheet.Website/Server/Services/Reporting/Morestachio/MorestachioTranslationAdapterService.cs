@@ -25,8 +25,8 @@ public class MorestachioTranslationAdapterService : IMorestachioLocalizationServ
         var compile = _textService.Compile(new ServerProvidedTranslation()
         {
             Key = key,
-        }, culture);
-        return Task.FromResult<TextResourceEntity?>(new TextResourceEntity(culture, key, compile, ""));
+        }, culture ?? CultureInfo.CurrentCulture);
+        return Task.FromResult<TextResourceEntity?>(new TextResourceEntity(culture ?? CultureInfo.CurrentCulture, key, compile, ""));
     }
 
     /// <inheritdoc />
@@ -36,6 +36,6 @@ public class MorestachioTranslationAdapterService : IMorestachioLocalizationServ
         {
             Key = key,
             Arguments = arguments.Select(f => f.ToString()).ToArray()
-        }, culture);
+        }, culture ?? CultureInfo.CurrentCulture);
     }
 }

@@ -51,7 +51,7 @@ public class MorestachioTemplateEngineService : ITemplateEngine
         var parsingOptions = ParserOptionsBuilder.New()
             .WithTemplate(template)
             .WithTargetStream(SourceStream)
-            .WithEncoding(Encoding.UTF8)
+            .WithEncoding(new UTF8Encoding(false))
             .WithMaxSize(maxSize)
             .WithDisableContentEscaping(false)
             .WithTimeout(TimeSpan.FromSeconds(30))
