@@ -29,7 +29,7 @@ namespace MyWorksheet.Website.Server.Shared.Locale.ServerResources {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal ServerResources() {
+        public ServerResources() {
         }
         
         /// <summary>
@@ -252,18 +252,18 @@ namespace MyWorksheet.Website.Server.Shared.Locale.ServerResources {
         /// <summary>
         ///   Looks up a localized string similar to .
         /// </summary>
-        public static string Register_Disabled {
+        public static string Register_Done {
             get {
-                return ResourceManager.GetString("Register/Disabled", resourceCulture);
+                return ResourceManager.GetString("Register.Done", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to .
         /// </summary>
-        public static string Register_Done {
+        public static string Register_Disabled {
             get {
-                return ResourceManager.GetString("Register.Done", resourceCulture);
+                return ResourceManager.GetString("Register/Disabled", resourceCulture);
             }
         }
         

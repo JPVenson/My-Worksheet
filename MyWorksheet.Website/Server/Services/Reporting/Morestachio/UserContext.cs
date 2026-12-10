@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using MyWorksheet.Website.Server.Services.Templating.Pdf;
+using Probis.ZUGFeRD;
 
 namespace MyWorksheet.Website.Server.Services.Reporting.Morestachio;
 
@@ -20,6 +21,8 @@ public class UserContext : IDisposable
     public SizeF? PaperSize { get; set; }
     public bool Grayscale { get; set; }
     public string Title { get; set; }
+
+    public InvoiceDescriptor XRechnungEmbed { get; set; }
 
     public PdfAddon Header { get; set; }
     public PdfAddon Footer { get; set; }

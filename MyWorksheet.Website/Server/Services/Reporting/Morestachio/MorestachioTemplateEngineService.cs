@@ -59,6 +59,7 @@ public class MorestachioTemplateEngineService : ITemplateEngine
             .WithLocalizationService(() => _morestachioLocalizationService)
             .AddCustomDocument(PdfAddonDocumentItemProvider.Header())
             .AddCustomDocument(PdfAddonDocumentItemProvider.Footer())
+            .AddCustomDocument(new XRechnungDocumentItemProvider())
             .Build();
 
         return new MorestachioTemplate(Parser.ParseWithOptions(parsingOptions));

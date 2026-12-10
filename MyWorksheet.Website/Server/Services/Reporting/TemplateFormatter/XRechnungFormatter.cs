@@ -15,7 +15,7 @@ namespace MyWorksheet.Website.Server.Services.Reporting.TemplateFormatter;
 public class XRechnungFormatter
 {
     [MorestachioGlobalFormatter("XRechnung", "Generates an XRechnung result")]
-    public static async Task<InvoiceDescriptor> GetXRechnungAsync(Guid worksheetId, [ExternalData]IXRechnungManager xRechnungManager)
+    public static async Task<InvoiceDescriptor> GetXRechnungAsync(Guid worksheetId, [ExternalData] IXRechnungManager xRechnungManager)
     {
         return await xRechnungManager.GenerateXRechnung(worksheetId).ConfigureAwait(false);
     }
@@ -23,8 +23,14 @@ public class XRechnungFormatter
     [MorestachioFormatter("ToXML", "Displays an XRechnung as XML")]
     public static string AsXml(InvoiceDescriptor invoice)
     {
+        InvoiceFormatOptions options = InvoiceOptionsBuilder
+            .Create()
+            .EnableXmlComments(true)
+            .AutomaticallyCleanInvalidCharacters()
+            .UseRecommendedDefaults()
+            .Build();
         var stream = new MemoryStream();
-        invoice.Save(stream, ZUGFeRDVersion.Version23, Profile.XRechnung, ZUGFeRDFormats.CII);
+        invoice.Save(stream, ZUGFeRDVersion.Version23, Profile.XRechnung, ZUGFeRDFormats.CII, options);
         return stream.Stringify(true, Encoding.UTF8);
     }
 }

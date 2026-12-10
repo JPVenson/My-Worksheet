@@ -58,5 +58,6 @@
     <PackageVersion Include="System.Net.Http.Json" Version="10.0.3" />
     <PackageVersion Include="UAParser" Version="3.1.47" />
     <PackageVersion Include="PROBIS-ZUGFeRD" Version="19.0.5" />
+    <PackageVersion Include="PROBIS-ZUGFeRD.PDF" Version="19.0.5" />
   </ItemGroup>
 </Project>

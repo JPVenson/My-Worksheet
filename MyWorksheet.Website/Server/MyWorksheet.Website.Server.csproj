@@ -203,6 +203,7 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <PackageReference Include="UAParser" />
     <PackageReference Include="PROBIS-ZUGFeRD" />
+    <PackageReference Include="PROBIS-ZUGFeRD.PDF" />
   </ItemGroup>
 
   <ItemGroup>

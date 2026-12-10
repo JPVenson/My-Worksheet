@@ -2,6 +2,7 @@ using System.Drawing;
 using System.IO;
 using System.Threading.Tasks;
 using MyWorksheet.Website.Server.Services.ServerManager;
+using Probis.ZUGFeRD;
 
 namespace MyWorksheet.Website.Server.Services.Templating.Pdf;
 
@@ -19,6 +20,8 @@ public class PDfGenerationOptions
 
     public PdfAddon Header { get; set; }
     public PdfAddon Footer { get; set; }
+
+    public InvoiceDescriptor XRechnungEmbed { get; set; }
 }
 
 public class PdfAddon

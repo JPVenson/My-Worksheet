@@ -124,7 +124,7 @@ public class PdfAddonDocumentItem : BlockDocumentItemBase
             }
         }
 
-        return Enumerable.Empty<DocumentItemExecution>();
+        return [];
     }
 
     /// <inheritdoc />

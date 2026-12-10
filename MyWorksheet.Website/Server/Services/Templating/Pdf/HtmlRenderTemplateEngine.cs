@@ -5,11 +5,12 @@ using MyWorksheet.Website.Server.Models;
 using MyWorksheet.Website.Server.Services.ServerManager;
 using Microsoft.Playwright;
 using ServiceLocator.Attributes;
+using MyWorksheet.Website.Server.Services.Templating.XRechnung;
 
 namespace MyWorksheet.Website.Server.Services.Templating.Pdf;
 
 [SingletonService(typeof(IPdfTemplateEngine), typeof(IReportCapability))]
-public class HtmlRenderTemplateEngine : IPdfTemplateEngine
+public class HtmlRenderTemplateEngine(IXRechnungManager xRechnungManager) : IPdfTemplateEngine
 {
     static HtmlRenderTemplateEngine()
     {
@@ -50,6 +51,12 @@ public class HtmlRenderTemplateEngine : IPdfTemplateEngine
             } : null,
         };
         var bytes = await page.PdfAsync(pdfOptions);
+
+        if (options.XRechnungEmbed is not null)
+        {
+            bytes = await xRechnungManager.EmbedXRechnung(bytes, options.XRechnungEmbed).ConfigureAwait(false);
+        }
+
         return new HtmlPdfTemplate(new MemoryStream(bytes));
     }
 

@@ -9,12 +9,14 @@ using Microsoft.EntityFrameworkCore;
 using Morestachio.Helper;
 using MyWorksheet.Website.Server.Models;
 using Probis.ZUGFeRD;
+using Probis.ZUGFeRD.PDF;
 using ServiceLocator.Attributes;
 
 namespace MyWorksheet.Website.Server.Services.Templating.XRechnung;
 
 public interface IXRechnungManager
 {
+    Task<byte[]> EmbedXRechnung(byte[] bytes, InvoiceDescriptor xRechnungEmbed);
     Task<InvoiceDescriptor> GenerateXRechnung(Guid worksheetId);
 }
 
@@ -26,6 +28,22 @@ public class XRechnungManager : IXRechnungManager
     public XRechnungManager(IDbContextFactory<MyworksheetContext> dbContextFactory)
     {
         _dbContextFactory = dbContextFactory;
+    }
+
+    public async Task<byte[]> EmbedXRechnung(byte[] bytes, InvoiceDescriptor xRechnungEmbed)
+    {
+        using var inputPdfStream = new MemoryStream(bytes);
+        using var outputPdfStream = new MemoryStream();
+        await InvoicePdfProcessor
+            .SaveToPdfAsync(outputPdfStream, 
+                ZUGFeRDVersion.Version23, 
+                Profile.Comfort, 
+                ZUGFeRDFormats.CII, 
+                inputPdfStream, 
+                xRechnungEmbed)
+                .ConfigureAwait(false);
+        outputPdfStream.Seek(0, SeekOrigin.Begin);
+        return outputPdfStream.ToArray();
     }
 
     public async Task<InvoiceDescriptor> GenerateXRechnung(Guid worksheetId)

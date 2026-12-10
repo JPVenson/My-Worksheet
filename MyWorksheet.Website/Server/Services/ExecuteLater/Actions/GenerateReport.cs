@@ -21,6 +21,7 @@ using MyWorksheet.Website.Server.Services.Templating.Pdf;
 using MyWorksheet.Website.Server.Services.Text;
 using MyWorksheet.Website.Server.Services.UserCounter;
 using Microsoft.EntityFrameworkCore;
+using MyWorksheet.Website.Server.Services.Templating.XRechnung;
 
 namespace MyWorksheet.ReportService.Services.ExecuteLater.Actions;
 
@@ -34,6 +35,7 @@ public class GenerateReport : IPriorityQueueAction
     private readonly ITextTemplateManager _textTemplateManager;
     private readonly IPdfTemplateEngine _pdfTemplateEngine;
     private readonly IUserQuotaService _userQuotaService;
+    private readonly IXRechnungManager _xRechnungManager;
     public const string ActionKey = ExternalSchedulableTasks.CREATE_REPORT;
     public string Name => "Creates an Report";
     public string Key => ActionKey;
@@ -45,7 +47,8 @@ public class GenerateReport : IPriorityQueueAction
         ITextService textService,
         ITextTemplateManager textTemplateManager,
         IPdfTemplateEngine pdfTemplateEngine,
-        IUserQuotaService userQuotaService)
+        IUserQuotaService userQuotaService,
+        IXRechnungManager xRechnungManager)
     {
         _dbContextFactory = dbContextFactory;
         _blobManagerService = blobManagerService;
@@ -54,6 +57,7 @@ public class GenerateReport : IPriorityQueueAction
         _textTemplateManager = textTemplateManager;
         _pdfTemplateEngine = pdfTemplateEngine;
         _userQuotaService = userQuotaService;
+        _xRechnungManager = xRechnungManager;
     }
 
     public class ReportArguments : ArgumentsBase
@@ -147,7 +151,8 @@ public class GenerateReport : IPriorityQueueAction
 
                 using (var reportBlob = new BlobData(renderTemplate, fileNameResult))
                 {
-                    if (templateInfo.FileExtention == "pdf")
+                    var templateType = templateInfo.FileExtention.ToLower();
+                    if (templateType is "pdf")
                     {
                         var pdfTemplate = await _pdfTemplateEngine
                             .GenerateTemplate(renderTemplate, new PDfGenerationOptions()
@@ -156,7 +161,8 @@ public class GenerateReport : IPriorityQueueAction
                                 Grayscale = context.Grayscale,
                                 Title = context.Title,
                                 Footer = context.Footer,
-                                Header = context.Header
+                                Header = context.Header,
+                                XRechnungEmbed = context.XRechnungEmbed
                             });
                         await reportBlob.DataStream.DisposeAsync();
                         reportBlob.DataStream = pdfTemplate.RenderTemplate();
