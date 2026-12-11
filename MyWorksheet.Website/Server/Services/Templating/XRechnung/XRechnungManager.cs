@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Morestachio.Helper;
 using MyWorksheet.Website.Server.Models;
+using MyWorksheet.Website.Shared.ViewModels.ApiResultModels.Address;
 using Probis.ZUGFeRD;
 using Probis.ZUGFeRD.PDF;
 using ServiceLocator.Attributes;
@@ -17,7 +18,21 @@ namespace MyWorksheet.Website.Server.Services.Templating.XRechnung;
 public interface IXRechnungManager
 {
     Task<byte[]> EmbedXRechnung(byte[] bytes, InvoiceDescriptor xRechnungEmbed);
-    Task<InvoiceDescriptor> GenerateXRechnung(Guid worksheetId);
+
+    /// <summary>
+    ///     Generates the XRechnung of a worksheet.
+    /// </summary>
+    /// <param name="worksheetId">The worksheet to invoice.</param>
+    /// <param name="sender">The address of the seller, as printed on the invoice.</param>
+    /// <param name="receiver">The address of the buyer, as printed on the invoice.</param>
+    /// <param name="date">Overrides the invoice date. Defaults to today.</param>
+    /// <param name="additionalInfos">Added as an additional note.</param>
+    Task<InvoiceDescriptor> GenerateXRechnung(
+        Guid worksheetId,
+        AddressModel sender,
+        AddressModel receiver,
+        DateTime? date = null,
+        string additionalInfos = null);
 }
 
 [SingletonService(typeof(IXRechnungManager))]
@@ -58,8 +73,23 @@ public class XRechnungManager : IXRechnungManager
         return outputPdfStream.ToArray();
     }
 
-    public async Task<InvoiceDescriptor> GenerateXRechnung(Guid worksheetId)
+    public async Task<InvoiceDescriptor> GenerateXRechnung(
+        Guid worksheetId,
+        AddressModel sender,
+        AddressModel receiver,
+        DateTime? date = null,
+        string additionalInfos = null)
     {
+        if (sender == null)
+        {
+            throw new InvalidOperationException($"No sender address was given for worksheet '{worksheetId}'.");
+        }
+
+        if (receiver == null)
+        {
+            throw new InvalidOperationException($"No receiver address was given for worksheet '{worksheetId}'.");
+        }
+
         await using var db = await _dbContextFactory.CreateDbContextAsync().ConfigureAwait(false);
 
         var worksheet = await db.Worksheets
@@ -70,13 +100,10 @@ public class XRechnungManager : IXRechnungManager
             .Include(e => e.WorksheetAsserts)
             .Include(e => e.IdProjectNavigation)
                 .ThenInclude(e => e.IdCreatorNavigation)
-                    .ThenInclude(e => e.IdAddressNavigation)
-            .Include(e => e.IdProjectNavigation)
-                .ThenInclude(e => e.IdCreatorNavigation)
                     .ThenInclude(e => e.IdCountryNavigation)
             .Include(e => e.IdProjectNavigation)
                 .ThenInclude(e => e.IdOrganisationNavigation)
-                    .ThenInclude(e => e.IdAddressNavigation)
+                    .ThenInclude(e => e.IdParentOrganisationNavigation)
             .Include(e => e.IdProjectNavigation)
                 .ThenInclude(e => e.IdPaymentConditionNavigation)
                     .ThenInclude(e => e.PaymentInfoContents)
@@ -92,12 +119,14 @@ public class XRechnungManager : IXRechnungManager
             ?? throw new InvalidOperationException($"Worksheet '{worksheetId}' has no project.");
         var sellerUser = project.IdCreatorNavigation
             ?? throw new InvalidOperationException($"Project '{project.ProjectId}' has no creator.");
-        var sellerAddress = sellerUser.IdAddressNavigation
-            ?? throw new InvalidOperationException($"Project creator '{sellerUser.AppUserId}' has no address.");
         var buyer = project.IdOrganisationNavigation
             ?? throw new InvalidOperationException($"Project '{project.ProjectId}' has no buyer organisation.");
-        var buyerAddress = buyer.IdAddressNavigation
-            ?? throw new InvalidOperationException($"Organisation '{buyer.OrganisationId}' has no address.");
+        // The receiver can be the address of the parent organisation, then its name and id have to be used as well.
+        if (receiver.AddressId != buyer.IdAddress
+            && receiver.AddressId == buyer.IdParentOrganisationNavigation?.IdAddress)
+        {
+            buyer = buyer.IdParentOrganisationNavigation;
+        }
 
         var invoiceNumber = Clean(worksheet.No);
         if (invoiceNumber == null)
@@ -106,7 +135,7 @@ public class XRechnungManager : IXRechnungManager
         }
 
         // Same default as the DateOfCreation printed by the worksheet report.
-        var invoiceDate = DateTime.UtcNow.Date;
+        var invoiceDate = (date ?? DateTime.UtcNow).Date;
         var workItems = worksheet.WorksheetItems.Where(e => !e.Hidden).ToArray();
         var serviceDates = workItems
             .Select(e => ToLocalDate(e.DateOfAction, e.DateOfActionOffset))
@@ -132,9 +161,10 @@ public class XRechnungManager : IXRechnungManager
 
         AddNote(invoice, worksheet.ServiceDescription);
         AddNote(invoice, project.IdPaymentConditionNavigation?.PaymentDisclaimer);
+        AddNote(invoice, additionalInfos);
 
-        SetBuyer(invoice, buyer, buyerAddress);
-        SetSeller(invoice, sellerUser, sellerAddress);
+        SetBuyer(invoice, buyer, receiver);
+        SetSeller(invoice, sellerUser, sender);
 
         var lines = new List<InvoiceLine>();
         var itemsByRate = workItems
@@ -221,7 +251,7 @@ public class XRechnungManager : IXRechnungManager
         return invoice;
     }
     
-    private static void SetBuyer(InvoiceDescriptor invoice, Organisation buyer, Address address)
+    private static void SetBuyer(InvoiceDescriptor invoice, Organisation buyer, AddressModel address)
     {
         invoice.SetBuyer(
             FirstNonEmpty(address.CompanyName, buyer.Name),
@@ -230,7 +260,7 @@ public class XRechnungManager : IXRechnungManager
             JoinStreet(address),
             ParseCountry(address.Country),
             Clean(buyer.SharedId));
-        var email = Clean(address.EmailAddress);
+        var email = Clean(address.Email);
         invoice.SetBuyerContact(
             JoinName(address),
             emailAddress: email,
@@ -241,7 +271,7 @@ public class XRechnungManager : IXRechnungManager
         }
     }
 
-    private static void SetSeller(InvoiceDescriptor invoice, AppUser seller, Address address)
+    private static void SetSeller(InvoiceDescriptor invoice, AppUser seller, AddressModel address)
     {
         invoice.SetSeller(
             FirstNonEmpty(address.CompanyName, JoinName(address), seller.ContactName, seller.Username),
@@ -249,7 +279,7 @@ public class XRechnungManager : IXRechnungManager
             Clean(address.City),
             JoinStreet(address),
             ParseCountry(address.Country) ?? ParseCountry(seller.IdCountryNavigation?.RegionShortName));
-        var email = FirstNonEmpty(address.EmailAddress, seller.Email);
+        var email = FirstNonEmpty(address.Email, seller.Email);
         invoice.SetSellerContact(
             FirstNonEmpty(JoinName(address), seller.ContactName, seller.Username),
             emailAddress: email,
@@ -382,12 +412,12 @@ public class XRechnungManager : IXRechnungManager
         return value.UtcDateTime.AddMinutes(offsetMinutes ?? 0).Date;
     }
 
-    private static string JoinStreet(Address address)
+    private static string JoinStreet(AddressModel address)
     {
         return JoinNonEmpty(address.Street, address.StreetNo);
     }
 
-    private static string JoinName(Address address)
+    private static string JoinName(AddressModel address)
     {
         return JoinNonEmpty(address.FirstName, address.LastName);
     }
