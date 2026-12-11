@@ -199,7 +199,9 @@ public class StorageApiControllerBase : RestApiControllerBase<StorageProvider, S
     {
         using var db = EntitiesFactory.CreateDbContext();
         var data = MapperService.ViewModelMapper.Map<GetStorageProvider[]>(db
-        .StorageProviders.Where(e => e.IdAppUser == null || e.IdAppUser == User.GetUserId()).ToArray());
+        .StorageProviders.Where(e => e.IdAppUser == null || e.IdAppUser == User.GetUserId())
+        // The client preselects the first default provider, the users own default must win over the global one.
+        .OrderBy(e => e.IdAppUser == null).ToArray());
 
         return Data(data);
     }

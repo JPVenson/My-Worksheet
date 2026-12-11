@@ -2813,7 +2813,7 @@ namespace MyWorksheet.Website.Server.Migrations
                         new
                         {
                             StorageProviderId = new Guid("00000000-0000-0000-0005-000000000001"),
-                            IsDefaultProvider = false,
+                            IsDefaultProvider = true,
                             Name = "My-Worksheet Hosted",
                             StorageKey = "LocalProvider"
                         });

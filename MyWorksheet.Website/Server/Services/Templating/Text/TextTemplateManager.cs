@@ -148,7 +148,8 @@ public class TextTemplateManager : ITextTemplateManager
         {
             model.StorageProvider = db.StorageProviders
                 .Where(f => (f.IdAppUser == appUserId && f.IsDefaultProvider) || (f.IdAppUser == null && f.IsDefaultProvider))
-                .OrderBy(e => e.IdAppUser != null)
+                // The users own default wins over the global one.
+                .OrderBy(e => e.IdAppUser == null)
                 .First()
                 .StorageProviderId;
         }
