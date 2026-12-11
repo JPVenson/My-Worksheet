@@ -563,6 +563,8 @@ namespace MyWorksheet.Website.Server.Migrations
                     b.HasKey("DashboardPluginId")
                         .HasName("PK__Dashboar__C4DB2EB59F8746C6");
 
+                    b.HasIndex("IdAppUser");
+
                     b.ToTable("DashboardPlugin", (string)null);
                 });
 
@@ -2513,6 +2515,8 @@ namespace MyWorksheet.Website.Server.Migrations
 
                     b.HasIndex("IdAppUser");
 
+                    b.HasIndex("IdFeature");
+
                     b.HasIndex("IdOrder");
 
                     b.ToTable("PromisedFeatureToAppUserMap", (string)null);
@@ -3147,6 +3151,8 @@ namespace MyWorksheet.Website.Server.Migrations
 
                     b.HasIndex("IdAppUser");
 
+                    b.HasIndex("IdCreator");
+
                     b.ToTable("UserActivity", (string)null);
                 });
 
@@ -3669,6 +3675,8 @@ namespace MyWorksheet.Website.Server.Migrations
                         .HasName("PK__Workshee__B06775C0721FE514");
 
                     b.HasIndex("IdAppUser");
+
+                    b.HasIndex("IdProject");
 
                     b.ToTable("WorksheetGeoFence", (string)null);
                 });
@@ -4531,6 +4539,17 @@ namespace MyWorksheet.Website.Server.Migrations
                     b.Navigation("IdRoleNavigation");
                 });
 
+            modelBuilder.Entity("MyWorksheet.Website.Server.Models.DashboardPlugin", b =>
+                {
+                    b.HasOne("MyWorksheet.Website.Server.Models.AppUser", "IdAppUserNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAppUser")
+                        .IsRequired()
+                        .HasConstraintName("FK_DashboardPlugin_AppUser");
+
+                    b.Navigation("IdAppUserNavigation");
+                });
+
             modelBuilder.Entity("MyWorksheet.Website.Server.Models.LicenceEntry", b =>
                 {
                     b.HasOne("MyWorksheet.Website.Server.Models.LicenceGroup", "IdLicenceGroupNavigation")
@@ -5201,12 +5220,20 @@ namespace MyWorksheet.Website.Server.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_PromisedFeatureToAppUserMap_AppUser");
 
+                    b.HasOne("MyWorksheet.Website.Server.Models.PromisedFeature", "IdFeatureNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdFeature")
+                        .IsRequired()
+                        .HasConstraintName("FK_PromisedFeatureToAppUserMap_PromisedFeature");
+
                     b.HasOne("MyWorksheet.Website.Server.Models.PaymentOrder", "IdOrderNavigation")
                         .WithMany("PromisedFeatureToAppUserMaps")
                         .HasForeignKey("IdOrder")
                         .HasConstraintName("FK_PromisedFeatureToAppUserMap_Order");
 
                     b.Navigation("IdAppUserNavigation");
+
+                    b.Navigation("IdFeatureNavigation");
 
                     b.Navigation("IdOrderNavigation");
                 });
@@ -5390,7 +5417,15 @@ namespace MyWorksheet.Website.Server.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_UserActivity_AppUser");
 
+                    b.HasOne("MyWorksheet.Website.Server.Models.AppUser", "IdCreatorNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdCreator")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("FK_UserActivity_AppUser_Creator");
+
                     b.Navigation("IdAppUserNavigation");
+
+                    b.Navigation("IdCreatorNavigation");
                 });
 
             modelBuilder.Entity("MyWorksheet.Website.Server.Models.UserAssoisiatedUserMap", b =>
@@ -5621,7 +5656,15 @@ namespace MyWorksheet.Website.Server.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_WorksheetGeoFence_AppUser");
 
+                    b.HasOne("MyWorksheet.Website.Server.Models.Project", "IdProjectNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdProject")
+                        .IsRequired()
+                        .HasConstraintName("FK_WorksheetGeoFence_Project");
+
                     b.Navigation("IdAppUserNavigation");
+
+                    b.Navigation("IdProjectNavigation");
                 });
 
             modelBuilder.Entity("MyWorksheet.Website.Server.Models.WorksheetGeoFenceLocation", b =>

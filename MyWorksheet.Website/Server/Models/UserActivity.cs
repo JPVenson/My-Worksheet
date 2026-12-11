@@ -29,4 +29,6 @@ public partial class UserActivity : IUserRelation
     public Guid IdAppUser { get; set; }
 
     public virtual AppUser IdAppUserNavigation { get; set; }
+
+    public virtual AppUser IdCreatorNavigation { get; set; }
 }

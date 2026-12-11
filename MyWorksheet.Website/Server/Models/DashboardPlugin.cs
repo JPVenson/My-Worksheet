@@ -16,4 +16,6 @@ public partial class DashboardPlugin
     public int GridY { get; set; }
 
     public Guid IdAppUser { get; set; }
+
+    public virtual AppUser IdAppUserNavigation { get; set; }
 }

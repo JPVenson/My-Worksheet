@@ -20,5 +20,7 @@ public partial class PromisedFeatureToAppUserMap : IUserRelation
 
     public virtual AppUser IdAppUserNavigation { get; set; }
 
+    public virtual PromisedFeature IdFeatureNavigation { get; set; }
+
     public virtual PaymentOrder IdOrderNavigation { get; set; }
 }

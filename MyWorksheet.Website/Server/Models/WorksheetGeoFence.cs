@@ -17,6 +17,8 @@ public partial class WorksheetGeoFence : IUserRelation
 
     public virtual AppUser IdAppUserNavigation { get; set; }
 
+    public virtual Project IdProjectNavigation { get; set; }
+
     public virtual ICollection<WorksheetGeoFenceLocation> WorksheetGeoFenceLocations { get; set; } = [];
 
     public virtual ICollection<WorksheetGeoFenceWiFi> WorksheetGeoFenceWiFis { get; set; } = [];

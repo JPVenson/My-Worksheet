@@ -270,6 +270,11 @@ public class DashboardPluginConfiguration : IEntityTypeConfiguration<DashboardPl
         entity.Property(e => e.DashboardPluginId).HasColumnName("DashboardPlugin_Id");
         entity.Property(e => e.ArgumentsQuery).HasMaxLength(1800);
         entity.Property(e => e.IdAppUser).HasColumnName("Id_AppUser");
+
+        entity.HasOne(d => d.IdAppUserNavigation).WithMany()
+            .HasForeignKey(d => d.IdAppUser)
+            .OnDelete(DeleteBehavior.ClientSetNull)
+            .HasConstraintName("FK_DashboardPlugin_AppUser");
     }
 }
 public class LicenceEntryConfiguration : IEntityTypeConfiguration<LicenceEntry>
@@ -1124,6 +1129,11 @@ public class PromisedFeatureToAppUserMapConfiguration : IEntityTypeConfiguration
             .OnDelete(DeleteBehavior.ClientSetNull)
             .HasConstraintName("FK_PromisedFeatureToAppUserMap_AppUser");
 
+        entity.HasOne(d => d.IdFeatureNavigation).WithMany()
+            .HasForeignKey(d => d.IdFeature)
+            .OnDelete(DeleteBehavior.ClientSetNull)
+            .HasConstraintName("FK_PromisedFeatureToAppUserMap_PromisedFeature");
+
         entity.HasOne(d => d.IdOrderNavigation).WithMany(p => p.PromisedFeatureToAppUserMaps)
             .HasForeignKey(d => d.IdOrder)
             .HasConstraintName("FK_PromisedFeatureToAppUserMap_Order");
@@ -1350,6 +1360,11 @@ public class UserActivityConfiguration : IEntityTypeConfiguration<UserActivity>
             .HasForeignKey(d => d.IdAppUser)
             .OnDelete(DeleteBehavior.ClientSetNull)
             .HasConstraintName("FK_UserActivity_AppUser");
+
+        entity.HasOne(d => d.IdCreatorNavigation).WithMany()
+            .HasForeignKey(d => d.IdCreator)
+            .OnDelete(DeleteBehavior.SetNull)
+            .HasConstraintName("FK_UserActivity_AppUser_Creator");
     }
 }
 public class UserAssoisiatedUserMapConfiguration : IEntityTypeConfiguration<UserAssoisiatedUserMap>
@@ -1607,6 +1622,11 @@ public class WorksheetGeoFenceConfiguration : IEntityTypeConfiguration<Worksheet
             .HasForeignKey(d => d.IdAppUser)
             .OnDelete(DeleteBehavior.ClientSetNull)
             .HasConstraintName("FK_WorksheetGeoFence_AppUser");
+
+        entity.HasOne(d => d.IdProjectNavigation).WithMany()
+            .HasForeignKey(d => d.IdProject)
+            .OnDelete(DeleteBehavior.ClientSetNull)
+            .HasConstraintName("FK_WorksheetGeoFence_Project");
     }
 }
 public class WorksheetGeoFenceLocationConfiguration : IEntityTypeConfiguration<WorksheetGeoFenceLocation>

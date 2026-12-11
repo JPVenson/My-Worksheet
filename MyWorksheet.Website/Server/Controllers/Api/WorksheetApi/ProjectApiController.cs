@@ -502,6 +502,9 @@ public class ProjectControllerBase : RestApiControllerBase<Project, GetProjectMo
 
                 db.ProjectItemRates.Where(e => e.IdProject == id).ExecuteDelete();
                 db.UserWorkloads.Where(e => e.IdProject == id).ExecuteDelete();
+                db.WorksheetGeoFenceWiFis.Where(e => e.IdWorksheetGeoFenceNavigation.IdProject == id).ExecuteDelete();
+                db.WorksheetGeoFenceLocations.Where(e => e.IdWorksheetGeoFenceNavigation.IdProject == id).ExecuteDelete();
+                db.WorksheetGeoFences.Where(e => e.IdProject == id).ExecuteDelete();
                 db.Projects.Where(e => e.ProjectId == id).ExecuteDelete();
 
                 await _userQuotaService.Subtract(User.GetUserId(), 1, Quotas.Project).ConfigureAwait(false);
